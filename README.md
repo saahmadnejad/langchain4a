@@ -16,11 +16,13 @@ langchain4a/
 │   ├── langchain4a.ad[bs]              # Top-level package: Initialize / Finalize
 │   ├── core/
 │   │   ├── langchain4a-core.ads         # Base types: Prompt, LLM_Response, LLM_Model (abstract)
-│   │   └── langchain4a-core-config.ad[bs]  # Config loading (INI file + env vars)
+│   │   ├── langchain4a-core-config.ad[bs]    # Config loading (INI file + env vars)
+│   │   └── langchain4a-core-decisions.ad[bs] # Decision primitives: Noul, Choice, Score, Decision_Model
 │   ├── llm/
 │   │   ├── langchain4a-llm.ads          # LLM skeleton package
 │   │   ├── langchain4a-llm-openai.ad[bs]     # OpenAI_Client (base)
-│   │   └── langchain4a-llm-openrouter.ad[bs] # OpenRouter_Client (subclass, extra headers)
+│   │   ├── langchain4a-llm-openrouter.ad[bs] # OpenRouter_Client (subclass, extra headers)
+│   │   └── langchain4a-llm-typesafe.ad[bs]   # TypeSafe_Classifier (Jev decision model)
 │   ├── memory/
 │   │   └── langchain4a-memory.ad[bs]    # Memory_Store: bounded conversation history
 │   ├── chains/
@@ -39,11 +41,13 @@ langchain4a/
 ```
 Langchain4a
 ├── Langchain4a.Core
-│   └── Langchain4a.Core.Config
+│   ├── Langchain4a.Core.Config
+│   └── Langchain4a.Core.Decisions
 ├── Langchain4a.LLM
-│   ├── LLM_Model          (abstract base, from Core)
-│   ├── OpenAI_Client      (base OpenAI-compatible client)
-│   └── OpenRouter_Client   (OpenRouter provider)
+│   ├── LLM_Model            (abstract base, from Core)
+│   ├── OpenAI_Client        (base OpenAI-compatible client)
+│   ├── OpenRouter_Client    (OpenRouter provider)
+│   └── TypeSafe_Classifier  (TypeSafe AI Jev decision model)
 ├── Langchain4a.Net
 │   ├── Langchain4a.Net           (types: Proxy_Settings, HTTP_Response)
 │   └── Langchain4a.Net.JSON      (JSON extraction utilities)
@@ -92,6 +96,14 @@ export OPENROUTER_ENDPOINT="https://openrouter.ai/api/v1/chat/completions"
 export OPENROUTER_MODEL="openai/gpt-3.5-turbo"
 export OPENROUTER_TEMPERATURE="0.7"
 export OPENROUTER_MAX_TOKENS="1024"
+```
+
+For TypeSafe AI **Jev** (`TypeSafe_Classifier`):
+
+```bash
+export TYPESAFE_API_KEY="ts-..."
+export TYPESAFE_ENDPOINT="https://api.typesafe.ai/v1/systemone"
+export TYPESAFE_MODEL="jev-latest"
 ```
 
 ### Option 2: INI file
@@ -152,6 +164,13 @@ begin
 end Hello;
 ```
 
+For **Jev** structured classification (`Noul`, `Choice`, `Score`), see [examples/typesafe_jev_hello.adb](examples/typesafe_jev_hello.adb):
+
+```bash
+alr exec -- gnatmake -P examples/typesafe_jev_hello.gpr
+./run.sh ./examples/examples/typesafe_jev_hello
+```
+
 ## Using in Another Project
 
 ### With Alire (local path)
@@ -199,8 +218,10 @@ gnatmake -P my_project.gpr \
 | `src/langchain4a.ads` / `.adb` | Root package: `Initialize`, `Finalize`, `Version` |
 | `src/core/langchain4a-core.ads` | Base types: `Prompt`, `LLM_Response`, `LLM_Model` (abstract) |
 | `src/core/langchain4a-core-config.ad[bs]` | Config loading (INI + env vars, proxy settings) |
+| `src/core/langchain4a-core-decisions.ad[bs]` | Decision primitives (`Noul`, `Choice`, `Score`, `Decision_Model`) |
 | `src/llm/langchain4a-llm-openai.ad[bs]` | `OpenAI_Client` — base OpenAI-compatible client |
 | `src/llm/langchain4a-llm-openrouter.ad[bs]` | `OpenRouter_Client` — OpenRouter provider |
+| `src/llm/langchain4a-llm-typesafe.ad[bs]` | `TypeSafe_Classifier` — TypeSafe AI Jev client (`/v1/systemone`) |
 | `src/net/langchain4a-net.ad[bs]` | HTTP types + `Perform_Request` with SOCKS5/TLS |
 
 `Perform_Request` speaks plain HTTP for `http://` URLs and TLS for `https://` (scheme auto-detected, anything other than `http`/`https` raises `GNAT.Sockets.Socket_Error`). Note: `OpenAI_Client` requests always carry an explicit `"stream": false` — some OpenAI-compatible gateways default to SSE streaming when the field is absent.
@@ -216,6 +237,7 @@ gnatmake -P my_project.gpr \
 | JSON utilities     | Implemented  | `Langchain4a.Net.JSON` extraction        |
 | OpenRouter client  | Implemented  | Full HTTP API via `Langchain4a.Net`      |
 | OpenAI client      | Implemented  | Base OpenAI-compatible client            |
+| TypeSafe Jev       | Implemented  | `TypeSafe_Classifier` (`/v1/systemone`)  |
 | Memory store       | Implemented  | Bounded conversation history             |
 | Chains             | Implemented  | `Simple_Chain` (memory loop)             |
 
@@ -225,14 +247,14 @@ gnatmake -P my_project.gpr \
 
 ```bash
 alr build              # Build the library
-./tests/run_tests.sh   # Build and run all 47 tests
+./tests/run_tests.sh   # Build and run all 81 tests
 # Or manually:
 alr exec -- gnatmake -P tests/tests.gpr
 alr exec -- ./tests/bin/test_main
 ```
 
 The test suite uses [AUnit](https://github.com/adacore/aunit) and is located in `tests/`.
-All 47 tests follow the **Arrange-Act-Assert (AAA)** pattern with
+All 81 tests follow the **Arrange-Act-Assert (AAA)** pattern with
 **Given_When_Then** naming convention. See [AGENTS.md](AGENTS.md) for contributor workflow guidance.
 
 ### License
