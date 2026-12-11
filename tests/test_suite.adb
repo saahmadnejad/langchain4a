@@ -9,6 +9,7 @@ with Chains_Tests;
 with Config_Tests;
 with OpenRouter_Tests;
 with OpenAI_Tests;
+with TypeSafe_Tests;
 with Langchain4a_Tests;
 
 package body Test_Suite is
@@ -24,6 +25,7 @@ package body Test_Suite is
       AUnit.Test_Suites.Add_Test (S, Config_Tests.Suite);
       AUnit.Test_Suites.Add_Test (S, OpenRouter_Tests.Suite);
       AUnit.Test_Suites.Add_Test (S, OpenAI_Tests.Suite);
+      AUnit.Test_Suites.Add_Test (S, TypeSafe_Tests.Suite);
       AUnit.Test_Suites.Add_Test (S, Langchain4a_Tests.Suite);
       return S;
    end Suite;

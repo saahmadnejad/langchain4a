@@ -51,6 +51,20 @@ package Net_Json_Tests is
    procedure Given_JsonObjectWithLargeInteger_When_KeyProvided_Then_LargeIntegerReturned
      (T : in out Test_Fixture);
 
+   --  Extract_Json_Float / Extract_Json_Object / Escape_Json_String tests
+   procedure Given_JsonObjectWithFloat_When_KeyProvided_Then_FloatValueReturned
+     (T : in out Test_Fixture);
+   procedure Given_JsonObjectWithoutFloatKey_When_KeyProvided_Then_DefaultReturned
+     (T : in out Test_Fixture);
+   procedure Given_JsonObjectWithNestedObject_When_KeyProvided_Then_ObjectReturned
+     (T : in out Test_Fixture);
+   procedure Given_StringWithSpecialChars_When_EscapeCalled_Then_EscapedJsonReturned
+     (T : in out Test_Fixture);
+   procedure Given_JsonObjectWithIntegerFloat_When_ExtractFloatCalled_Then_FloatReturned
+     (T : in out Test_Fixture);
+   procedure Given_StringWithControlChars_When_EscapeCalled_Then_UnicodeEscaped
+     (T : in out Test_Fixture);
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
 end Net_Json_Tests;

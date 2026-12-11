@@ -9,7 +9,7 @@ package Langchain4a.Core.Config is
    use Ada.Strings.Unbounded;
    use Langchain4a.Net;
 
-   type Provider_Kind is (OpenRouter, OpenAI);
+   type Provider_Kind is (OpenRouter, OpenAI, TypeSafe);
 
    type OpenRouter_Config is record
       API_Key     : Unbounded_String;
@@ -33,10 +33,20 @@ package Langchain4a.Core.Config is
       Proxy       : Proxy_Settings;
    end record;
 
+   type TypeSafe_Config is record
+      API_Key  : Unbounded_String;
+      Endpoint : Unbounded_String :=
+        To_Unbounded_String ("https://api.typesafe.ai/v1/systemone");
+      Model    : Unbounded_String :=
+        To_Unbounded_String ("jev-latest");
+      Proxy    : Proxy_Settings;
+   end record;
+
    type Configuration is record
       Provider       : Provider_Kind := OpenRouter;
       OpenRouter_Cfg : OpenRouter_Config;
       OpenAI_Cfg     : OpenAI_Config;
+      TypeSafe_Cfg   : TypeSafe_Config;
    end record;
 
    --  Load configuration from a file
@@ -51,5 +61,6 @@ package Langchain4a.Core.Config is
    --  Convenience accessors
    function Get_OpenRouter_API_Key return Unbounded_String;
    function Get_OpenAI_API_Key return Unbounded_String;
+   function Get_TypeSafe_API_Key return Unbounded_String;
 
 end Langchain4a.Core.Config;

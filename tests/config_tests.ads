@@ -42,6 +42,14 @@ package Config_Tests is
      (T : in out Test_Fixture);
    procedure Given_OpenAiApiKeySet_When_GetOpenAiKeyCalled_Then_KeyReturned
      (T : in out Test_Fixture);
+   procedure Given_TypeSafeApiKeySet_When_GetTypeSafeKeyCalled_Then_KeyReturned
+     (T : in out Test_Fixture);
+   procedure Given_TypeSafeEnvVars_When_LoadFromEnvCalled_Then_TypeSafeConfigured
+     (T : in out Test_Fixture);
+   procedure Given_DefaultConfiguration_When_Inspected_Then_TypeSafeDefaultsSet
+     (T : in out Test_Fixture);
+   procedure Given_TypeSafeConfigFile_When_LoadConfigCalled_Then_TypeSafeFieldsParsed
+     (T : in out Test_Fixture);
 
    --  Load_Config tests (from file)
    procedure Given_ValidConfigFile_When_LoadConfigCalled_Then_AllFieldsParsed

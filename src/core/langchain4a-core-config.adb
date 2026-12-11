@@ -33,30 +33,35 @@ package body Langchain4a.Core.Config is
    begin
       Config.OpenRouter_Cfg.Proxy.Mode := Mode;
       Config.OpenAI_Cfg.Proxy.Mode := Mode;
+      Config.TypeSafe_Cfg.Proxy.Mode := Mode;
    end Set_Proxy_Mode;
 
    procedure Set_Proxy_Host (Config : in out Configuration; Host : String) is
    begin
       Config.OpenRouter_Cfg.Proxy.Host := To_Unbounded_String (Host);
       Config.OpenAI_Cfg.Proxy.Host := To_Unbounded_String (Host);
+      Config.TypeSafe_Cfg.Proxy.Host := To_Unbounded_String (Host);
    end Set_Proxy_Host;
 
    procedure Set_Proxy_Port (Config : in out Configuration; Port : Natural) is
    begin
       Config.OpenRouter_Cfg.Proxy.Port := Port;
       Config.OpenAI_Cfg.Proxy.Port := Port;
+      Config.TypeSafe_Cfg.Proxy.Port := Port;
    end Set_Proxy_Port;
 
    procedure Set_Proxy_User (Config : in out Configuration; User : String) is
    begin
       Config.OpenRouter_Cfg.Proxy.Username := To_Unbounded_String (User);
       Config.OpenAI_Cfg.Proxy.Username := To_Unbounded_String (User);
+      Config.TypeSafe_Cfg.Proxy.Username := To_Unbounded_String (User);
    end Set_Proxy_User;
 
    procedure Set_Proxy_Pass (Config : in out Configuration; Pass : String) is
    begin
       Config.OpenRouter_Cfg.Proxy.Password := To_Unbounded_String (Pass);
       Config.OpenAI_Cfg.Proxy.Password := To_Unbounded_String (Pass);
+      Config.TypeSafe_Cfg.Proxy.Password := To_Unbounded_String (Pass);
    end Set_Proxy_Pass;
 
    ----------
@@ -94,6 +99,8 @@ package body Langchain4a.Core.Config is
                               Config.Provider := OpenRouter;
                            elsif Val = "openai" then
                               Config.Provider := OpenAI;
+                           elsif Val = "typesafe" then
+                              Config.Provider := TypeSafe;
                            end if;
                         elsif Key = "openrouter_endpoint" then
                            Config.OpenRouter_Cfg.Endpoint := To_Unbounded_String (Val);
@@ -115,6 +122,10 @@ package body Langchain4a.Core.Config is
                            Config.OpenAI_Cfg.Temperature := Float'Value (Val);
                         elsif Key = "openai_max_tokens" then
                            Config.OpenAI_Cfg.Max_Tokens := Natural'Value (Val);
+                        elsif Key = "typesafe_endpoint" then
+                           Config.TypeSafe_Cfg.Endpoint := To_Unbounded_String (Val);
+                        elsif Key = "typesafe_model" then
+                           Config.TypeSafe_Cfg.Model := To_Unbounded_String (Val);
                         elsif Key = "proxy_mode" then
                            Set_Proxy_Mode (Config, Parse_Proxy_Mode (Val));
                         elsif Key = "proxy_host" then
@@ -151,6 +162,8 @@ package body Langchain4a.Core.Config is
         To_Unbounded_String (Get_Env ("OPENROUTER_API_KEY"));
       Config.OpenAI_Cfg.API_Key :=
         To_Unbounded_String (Get_Env ("OPENAI_API_KEY"));
+      Config.TypeSafe_Cfg.API_Key :=
+        To_Unbounded_String (Get_Env ("TYPESAFE_API_KEY"));
 
       --  OpenRouter settings
       declare
@@ -202,7 +215,20 @@ package body Langchain4a.Core.Config is
          end if;
       end;
 
-      --  Proxy settings (shared across both providers)
+      --  TypeSafe (Jev) settings
+      declare
+         Env_EP  : constant String := Get_Env ("TYPESAFE_ENDPOINT");
+         Env_Mod : constant String := Get_Env ("TYPESAFE_MODEL");
+      begin
+         if Env_EP /= "" then
+            Config.TypeSafe_Cfg.Endpoint := To_Unbounded_String (Env_EP);
+         end if;
+         if Env_Mod /= "" then
+            Config.TypeSafe_Cfg.Model := To_Unbounded_String (Env_Mod);
+         end if;
+      end;
+
+      --  Proxy settings (shared across all providers)
       declare
          Mode_Str : constant String := Get_Env ("PROXY_MODE");
          Host_Str : constant String := Get_Env ("PROXY_HOST");
@@ -240,5 +266,10 @@ package body Langchain4a.Core.Config is
    begin
       return To_Unbounded_String (Get_Env ("OPENAI_API_KEY"));
    end Get_OpenAI_API_Key;
+
+   function Get_TypeSafe_API_Key return Unbounded_String is
+   begin
+      return To_Unbounded_String (Get_Env ("TYPESAFE_API_KEY"));
+   end Get_TypeSafe_API_Key;
 
 end Langchain4a.Core.Config;

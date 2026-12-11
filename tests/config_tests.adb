@@ -446,6 +446,112 @@ package body Config_Tests is
       Langchain4a.Core.Config.Load_Config (Config, "tests/nonexistent_config.ini");
    end Load_Missing_Config;
 
+   procedure Given_TypeSafeApiKeySet_When_GetTypeSafeKeyCalled_Then_KeyReturned
+     (T : in out Test_Fixture)
+   is
+      pragma Unreferenced (T);
+      Saved : constant Unbounded_String := Get_Env ("TYPESAFE_API_KEY");
+      Key   : Unbounded_String;
+   begin
+      --  Arrange
+      GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", "ts-test-key-123");
+
+      --  Act
+      begin
+         Key := Langchain4a.Core.Config.Get_TypeSafe_API_Key;
+      exception
+         when others =>
+            GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", To_String (Saved));
+            raise;
+      end;
+      GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", To_String (Saved));
+
+      --  Assert
+      Assert (To_String (Key) = "ts-test-key-123",
+              "Get_TypeSafe_API_Key mismatch");
+   end Given_TypeSafeApiKeySet_When_GetTypeSafeKeyCalled_Then_KeyReturned;
+
+   procedure Given_TypeSafeEnvVars_When_LoadFromEnvCalled_Then_TypeSafeConfigured
+     (T : in out Test_Fixture)
+   is
+      pragma Unreferenced (T);
+      Saved_K  : constant Unbounded_String := Get_Env ("TYPESAFE_API_KEY");
+      Saved_EP : constant Unbounded_String := Get_Env ("TYPESAFE_ENDPOINT");
+      Saved_M  : constant Unbounded_String := Get_Env ("TYPESAFE_MODEL");
+      Config   : Langchain4a.Core.Config.Configuration;
+   begin
+      --  Arrange
+      GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", "ts-env-key");
+      GNAT.OS_Lib.Setenv ("TYPESAFE_ENDPOINT", "https://custom.typesafe.ai/v1/systemone");
+      GNAT.OS_Lib.Setenv ("TYPESAFE_MODEL", "jev-1.13.0");
+
+      --  Act
+      begin
+         Langchain4a.Core.Config.Load_From_Env (Config);
+      exception
+         when others =>
+            GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", To_String (Saved_K));
+            GNAT.OS_Lib.Setenv ("TYPESAFE_ENDPOINT", To_String (Saved_EP));
+            GNAT.OS_Lib.Setenv ("TYPESAFE_MODEL", To_String (Saved_M));
+            raise;
+      end;
+      GNAT.OS_Lib.Setenv ("TYPESAFE_API_KEY", To_String (Saved_K));
+      GNAT.OS_Lib.Setenv ("TYPESAFE_ENDPOINT", To_String (Saved_EP));
+      GNAT.OS_Lib.Setenv ("TYPESAFE_MODEL", To_String (Saved_M));
+
+      --  Assert
+      Assert (To_String (Config.TypeSafe_Cfg.API_Key) = "ts-env-key",
+              "TypeSafe API_Key mismatch");
+      Assert (To_String (Config.TypeSafe_Cfg.Endpoint)
+                = "https://custom.typesafe.ai/v1/systemone",
+              "TypeSafe Endpoint mismatch");
+      Assert (To_String (Config.TypeSafe_Cfg.Model) = "jev-1.13.0",
+              "TypeSafe Model mismatch");
+   end Given_TypeSafeEnvVars_When_LoadFromEnvCalled_Then_TypeSafeConfigured;
+
+   procedure Given_DefaultConfiguration_When_Inspected_Then_TypeSafeDefaultsSet
+     (T : in out Test_Fixture)
+   is
+      pragma Unreferenced (T);
+      Config : Langchain4a.Core.Config.Configuration;
+      EP     : Unbounded_String;
+      Model  : Unbounded_String;
+   begin
+      --  Arrange
+      Config := (others => <>);
+
+      --  Act
+      EP    := Config.TypeSafe_Cfg.Endpoint;
+      Model := Config.TypeSafe_Cfg.Model;
+
+      --  Assert
+      Assert (To_String (EP) = "https://api.typesafe.ai/v1/systemone",
+              "TypeSafe default Endpoint mismatch");
+      Assert (To_String (Model) = "jev-latest",
+              "TypeSafe default Model mismatch");
+   end Given_DefaultConfiguration_When_Inspected_Then_TypeSafeDefaultsSet;
+
+   procedure Given_TypeSafeConfigFile_When_LoadConfigCalled_Then_TypeSafeFieldsParsed
+     (T : in out Test_Fixture)
+   is
+      pragma Unreferenced (T);
+      Config : Langchain4a.Core.Config.Configuration;
+   begin
+      --  Arrange
+      --  Act
+      Langchain4a.Core.Config.Load_Config
+        (Config, "tests/test_config_typesafe.ini");
+
+      --  Assert
+      Assert (Config.Provider = TypeSafe,
+              "Expected Provider = TypeSafe");
+      Assert (To_String (Config.TypeSafe_Cfg.Endpoint)
+                = "https://ini.typesafe.ai/v1/systemone",
+              "TypeSafe INI Endpoint mismatch");
+      Assert (To_String (Config.TypeSafe_Cfg.Model) = "jev-ini-test",
+              "TypeSafe INI Model mismatch");
+   end Given_TypeSafeConfigFile_When_LoadConfigCalled_Then_TypeSafeFieldsParsed;
+
    procedure Given_NonexistentConfigFile_When_LoadConfigCalled_Then_ExceptionRaised
      (T : in out Test_Fixture)
    is
@@ -489,6 +595,18 @@ package body Config_Tests is
       AUnit.Test_Suites.Add_Test
         (S, Caller.Create ("Get_OpenAI_API_Key",
                            Given_OpenAiApiKeySet_When_GetOpenAiKeyCalled_Then_KeyReturned'Access));
+      AUnit.Test_Suites.Add_Test
+        (S, Caller.Create ("Get_TypeSafe_API_Key",
+                           Given_TypeSafeApiKeySet_When_GetTypeSafeKeyCalled_Then_KeyReturned'Access));
+      AUnit.Test_Suites.Add_Test
+        (S, Caller.Create ("Load_From_Env with TypeSafe vars",
+                           Given_TypeSafeEnvVars_When_LoadFromEnvCalled_Then_TypeSafeConfigured'Access));
+      AUnit.Test_Suites.Add_Test
+        (S, Caller.Create ("TypeSafe_Cfg default values",
+                           Given_DefaultConfiguration_When_Inspected_Then_TypeSafeDefaultsSet'Access));
+      AUnit.Test_Suites.Add_Test
+        (S, Caller.Create ("Load_Config with provider = typesafe",
+                           Given_TypeSafeConfigFile_When_LoadConfigCalled_Then_TypeSafeFieldsParsed'Access));
       AUnit.Test_Suites.Add_Test
         (S, Caller.Create ("Load_Config from valid file",
                            Given_ValidConfigFile_When_LoadConfigCalled_Then_AllFieldsParsed'Access));
